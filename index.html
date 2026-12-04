@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Open in mail app</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;min-height:100svh;display:grid;place-items:center;font:17px/1.5 -apple-system,system-ui,sans-serif;background:light-dark(#fff,#0e1720);color:light-dark(#16212c,#e6edf3)}
+main{padding:24px;max-width:420px;text-align:center}
+a.btn{display:inline-block;margin-top:14px;padding:12px 20px;border-radius:10px;background:#395775;color:#fff;text-decoration:none;font-weight:600}
+p{color:light-dark(#5b6977,#9aabbb)}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="h" style="font-size:22px;margin:0">Opening…</h1>
+  <p id="p"></p>
+  <a class="btn" id="go" href="#" hidden>Open</a>
+</main>
+<script>
+{
+  // Forwards to a mail app link carried in the URL fragment, which the browser never sends to the server.
+  // Only Outlook message links and Apple Mail message links are allowed.
+  const ALLOWED = [
+    { re: /^ms-outlook:\/\/emails\/message\/open\?restID=[A-Za-z0-9%_\-]+$/, name: "Outlook" },
+    { re: /^message:\/\/%3C[A-Za-z0-9%._\-+]+%3E$/i, name: "Mail" }
+  ];
+  const target = location.hash.slice(1);
+  const match = ALLOWED.find(a => a.re.test(target));
+  const h = document.getElementById("h"), p = document.getElementById("p"), go = document.getElementById("go");
+  if (match) {
+    h.textContent = "Opening in " + match.name + "…";
+    p.textContent = "If nothing happens, tap the button.";
+    go.textContent = "Open in " + match.name;
+    go.href = target;
+    go.hidden = false;
+    location.replace(target);
+  } else {
+    h.textContent = "Nothing to open";
+    p.textContent = "This page only opens Outlook and Apple Mail message links.";
+  }
+}
+</script>
+</body>
+</html>
