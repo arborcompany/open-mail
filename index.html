@@ -12,6 +12,7 @@ body{margin:0;min-height:100svh;display:grid;place-items:center;font:17px/1.5 -a
 main{padding:24px;max-width:420px;text-align:center}
 a.btn{display:inline-block;margin-top:14px;padding:12px 20px;border-radius:10px;background:#395775;color:#fff;text-decoration:none;font-weight:600}
 p{color:light-dark(#5b6977,#9aabbb)}
+.btn2{margin-top:18px;font:inherit;font-size:15px;padding:10px 18px;border-radius:10px;border:1px solid light-dark(#cfd8e0,#2a3a4a);background:transparent;color:inherit}
 </style>
 </head>
 <body>
@@ -19,6 +20,8 @@ p{color:light-dark(#5b6977,#9aabbb)}
   <h1 id="h" style="font-size:22px;margin:0">Opening…</h1>
   <p id="p"></p>
   <a class="btn" id="go" href="#" hidden>Open</a>
+  <div><button class="btn2" id="close" type="button">Close this tab</button></div>
+  <p id="hint" hidden>Safari didn't let this page close itself. Swipe the tab away, or just leave it: the next link reuses it.</p>
 </main>
 <script>
 {
@@ -28,20 +31,32 @@ p{color:light-dark(#5b6977,#9aabbb)}
     { re: /^ms-outlook:\/\/emails\/message\/open\?restID=[A-Za-z0-9%_\-]+$/, name: "Outlook" },
     { re: /^message:\/\/%3C[A-Za-z0-9%._\-+]+%3E$/i, name: "Mail" }
   ];
-  const target = location.hash.slice(1);
-  const match = ALLOWED.find(a => a.re.test(target));
   const h = document.getElementById("h"), p = document.getElementById("p"), go = document.getElementById("go");
-  if (match) {
-    h.textContent = "Opening in " + match.name + "…";
-    p.textContent = "If nothing happens, tap the button.";
-    go.textContent = "Open in " + match.name;
-    go.href = target;
-    go.hidden = false;
-    location.replace(target);
-  } else {
-    h.textContent = "Nothing to open";
-    p.textContent = "This page only opens Outlook and Apple Mail message links.";
+  function run() {
+    const target = location.hash.slice(1);
+    const match = ALLOWED.find(a => a.re.test(target));
+    if (match) {
+      h.textContent = "Opening in " + match.name + "…";
+      p.textContent = "If nothing happens, tap the button.";
+      go.textContent = "Open in " + match.name;
+      go.href = target;
+      go.hidden = false;
+      location.replace(target);
+    } else {
+      h.textContent = "Nothing to open";
+      p.textContent = "This page only opens Outlook and Apple Mail message links.";
+      go.hidden = true;
+    }
   }
+  // A new link that only changes the fragment doesn't reload the page, so run again.
+  window.addEventListener("hashchange", run);
+  // Coming back to a reused tab from the back/forward cache.
+  window.addEventListener("pageshow", e => { if (e.persisted) run(); });
+  document.getElementById("close").addEventListener("click", () => {
+    window.close();
+    setTimeout(() => { document.getElementById("hint").hidden = false; }, 400);
+  });
+  run();
 }
 </script>
 </body>
